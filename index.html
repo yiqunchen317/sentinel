@@ -1,126 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090e17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SENTINEL">
+<title>SENTINEL</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #090e17;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 24px;
+    margin: 0;
+    text-align: center;
+}
+
+.panel {
+    background: #131d2b;
+    border: 1px solid #29394c;
+    border-radius: 20px;
+    padding: 25px;
+    margin: 20px auto;
+    max-width: 450px;
+}
+
+h1 {
+    letter-spacing: 6px;
+}
+
+#timer {
+    font-size: clamp(32px, 10vw, 48px);
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    color: #48e5ae;
+}
+
+#status {
+    color: #48e5ae;
+}
+
+button,
+a {
+    display: block;
+    width: 100%;
+    padding: 17px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.confirm {
+    background: #48e5ae;
+    color: #071710;
+}
+
+.test {
+    background: #243448;
+    color: white;
+}
+
+.warning {
+    color: #ff6262 !important;
+}
+
+small {
+    color: #8595ab;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
+.note {
+    max-width: 450px;
+    margin: 20px auto;
+    color: #8595ab;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+#log {
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+<h1>SENTINEL</h1>
+<small>LOCAL CHECK-IN DEMO · V1.1</small>
+
+<div class="panel">
+    <p id="status" role="status">等待首次确认</p>
+    <small>距离下次状态确认</small>
+
+    <div id="timer">00:00:03</div>
+    <p id="last">尚无确认记录</p>
+
+    <button class="confirm" id="checkButton">
+        确认当前状态正常 · 启动测试
+    </button>
+
+    <button class="test" id="cancelButton" disabled>
+        取消倒计时测试
+    </button>
+
+    <a class="test"
+       id="shortcutLink"
+       href="shortcuts://run-shortcut?name=SENTINEL">
+        测试声音与振动
+    </a>
+
+    <small>手动运行手机上已有的 SENTINEL 快捷指令</small>
+</div>
+
+<div class="panel">
+    <small>SYSTEM DIAGNOSTICS</small>
+    <p id="periodLabel">测试周期：3 秒</p>
+    <p>运行模式：LOCAL DEMO</p>
+    <p>文件发送：DISABLED</p>
+    <p>签到记录：仅本地浏览器</p>
+
+    <p id="log" role="status" aria-live="polite">
+        [SYSTEM] Ready.
+    </p>
+</div>
+
+<p class="note">
+    点击确认后启动倒计时，可随时取消。
+    到期时仅在页面前台尝试打开 SENTINEL 快捷指令。
+    iPhone 可能拦截自动跳转，届时请手动点击「测试声音与振动」。
+    切到后台、锁屏或离开页面会取消自动调用。
+    刷新页面不会自动重新启动测试。
+    本页不发送消息或文件；快捷指令执行什么操作，
+    取决于你在手机中设置的内容。
+</p>
+
 <script>
 "use strict";
 
+// 当前为 3 秒测试。
+// 如需改为 18 小时：
+// const PERIOD = 18 * 60 * 60 * 1000;
 const PERIOD = 3 * 1000;
-const SHORTCUT_URL = "shortcuts://run-shortcut?name=SENTINEL";
 
-let memoryLast = null;
-let demoTimer = null;
-let armed = false;
-let deadline = 0;
+const SHORTCUT_NAME = "SENTINEL";
+const SHORTCUT_URL =
+    "shortcuts://run-shortcut?name=" +
+    encodeURIComponent(SHORTCUT_NAME);
 
+const STORAGE_KEY = "sentinel_last";
 const get = id => document.getElementById(id);
 
-function checkIn() {
-    memoryLast = Date.now();
-    deadline = memoryLast + PERIOD;
-    armed = true;
+let lastCheckIn = null;
+let deadline = 0;
+let armed = false;
 
-    try {
-        localStorage.setItem("sentinel_last", String(memoryLast));
-    } catch {}
+// 设置手动调用链接。
+get("shortcutLink").href = SHORTCUT_URL;
 
-    get("cancelButton").disabled = false;
-    get("log").textContent = "[TEST] 已启动，可点击取消测试。";
-    update();
+get("periodLabel").textContent =
+    "测试周期：" + formatDuration(PERIOD);
+
+function formatDuration(milliseconds) {
+    const seconds = milliseconds / 1000;
+
+    if (seconds % 3600 === 0) {
+        return seconds / 3600 + " 小时";
+    }
+
+    if (seconds % 60 === 0) {
+        return seconds / 60 + " 分钟";
+    }
+
+    return seconds + " 秒";
 }
 
-function update() {
-    let raw = memoryLast;
-
-    try {
-        raw = localStorage.getItem("sentinel_last") || raw;
-    } catch {}
-
-    if (!raw) return;
-
-    const last = Number(raw);
-    if (!Number.isFinite(last) || last <= 0) return;
-
-    const left = Math.max(
-        0,
-        Math.min(PERIOD, PERIOD - (Date.now() - last))
+function formatTime(milliseconds) {
+    const seconds = Math.ceil(
+        Math.max(0, milliseconds) / 1000
     );
 
-    const seconds = Math.ceil(left / 1000);
-
-    get("timer").textContent = [
+    return [
         Math.floor(seconds / 3600),
         Math.floor(seconds / 60) % 60,
         seconds % 60
-    ].map(n => String(n).padStart(2, "0")).join(":");
+    ]
+        .map(value => String(value).padStart(2, "0"))
+        .join(":");
+}
 
-    get("status").textContent =
-        left > 0 ? "状态已确认" : "请重新确认状态";
+function loadLastCheckIn() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const value = Number(raw);
 
-    get("timer").classList.toggle("warning", left === 0);
-    get("status").classList.toggle("warning", left === 0);
+        if (
+            raw !== null &&
+            Number.isFinite(value) &&
+            value > 0
+        ) {
+            lastCheckIn = value;
+        }
+    } catch {
+        get("log").textContent =
+            "[LOCAL] 浏览器无法读取本地记录。";
+    }
+
+    if (lastCheckIn !== null) {
+        get("last").textContent =
+            "最近确认：" +
+            new Date(lastCheckIn).toLocaleString();
+    }
+}
+
+function checkIn() {
+    lastCheckIn = Date.now();
+    deadline = lastCheckIn + PERIOD;
+    armed = true;
+
+    let saved = true;
+
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            String(lastCheckIn)
+        );
+    } catch {
+        saved = false;
+    }
 
     get("last").textContent =
-        "最近确认：" + new Date(last).toLocaleString();
+        "最近确认：" +
+        new Date(lastCheckIn).toLocaleString();
 
-    if (armed && Date.now() >= deadline) {
-        // 先解除，避免每秒重复调用。
-        armed = false;
-        get("cancelButton").disabled = demoTimer === null;
+    get("status").textContent = "状态已确认 · 测试进行中";
+    get("status").classList.remove("warning");
+    get("timer").classList.remove("warning");
 
-        // 后台到期时不自动跳转。
-        if (document.visibilityState !== "visible") {
-            get("log").textContent =
-                "[TEST] 已到期，请手动点击「测试声音与振动」。";
-            return;
-        }
-
-        get("log").textContent =
-            "[TEST] 已尝试打开 SENTINEL；若未打开，请点击「测试声音与振动」。";
-
-        window.location.href = SHORTCUT_URL;
-    }
-}
-
-function finishDemo(message) {
-    clearTimeout(demoTimer);
-    demoTimer = null;
-
-    get("log").textContent = message;
-    get("log").classList.remove("warning");
-    get("demoButton").disabled = false;
-    get("cancelButton").disabled = !armed;
-}
-
-function demo() {
-    finishDemo("[DEMO] 模拟警报测试中");
-    get("log").classList.add("warning");
-    get("demoButton").disabled = true;
     get("cancelButton").disabled = false;
+    get("checkButton").textContent = "重新确认 · 重新开始测试";
 
-    demoTimer = setTimeout(() => {
-        finishDemo("[DEMO] 测试完成，未发送任何文件");
-    }, 5000);
+    get("log").textContent = saved
+        ? "[TEST] 已启动，到期尝试打开 SENTINEL。"
+        : "[TEST] 已启动，但本次记录无法保存到浏览器。";
+
+    update();
 }
 
-function cancelDemo() {
+function cancelTest(message = "[TEST] 已取消，不会自动调用快捷指令。") {
+    if (!armed) return;
+
     armed = false;
     deadline = 0;
-    finishDemo("[TEST] 已取消，不会自动调用快捷指令。");
+
+    get("cancelButton").disabled = true;
+    get("checkButton").textContent = "确认当前状态正常 · 启动测试";
+    get("status").textContent = "测试已取消";
+    get("status").classList.remove("warning");
+    get("log").textContent = message;
 }
 
-// 切到后台或离开页面时取消自动调用。
-// 返回页面后，需要重新点击确认启动。
-function cancelOnLeave() {
-    if (armed || demoTimer !== null) {
-        cancelDemo();
+function update() {
+    if (!armed) return;
+
+    const remaining = Math.max(0, deadline - Date.now());
+    get("timer").textContent = formatTime(remaining);
+
+    if (remaining > 0) return;
+
+    // 先解除，防止每次刷新计时器都重复调用。
+    armed = false;
+    deadline = 0;
+
+    get("cancelButton").disabled = true;
+    get("checkButton").textContent = "确认当前状态正常 · 启动测试";
+    get("timer").classList.add("warning");
+    get("status").classList.add("warning");
+    get("status").textContent = "测试到期 · 请重新确认状态";
+
+    if (document.visibilityState !== "visible") {
+        get("log").textContent =
+            "[TEST] 已到期。请手动点击「测试声音与振动」。";
+        return;
+    }
+
+    get("log").textContent =
+        "[TEST] 已尝试打开 SENTINEL。" +
+        "若没有打开，请点击「测试声音与振动」。";
+
+    try {
+        window.location.href = SHORTCUT_URL;
+    } catch {
+        get("log").textContent =
+            "[TEST] 浏览器未允许自动打开。" +
+            "请点击「测试声音与振动」。";
     }
 }
 
+get("checkButton").addEventListener("click", checkIn);
+
+get("cancelButton").addEventListener("click", () => {
+    cancelTest();
+});
+
+get("shortcutLink").addEventListener("click", () => {
+    cancelTest("[TEST] 倒计时已停止，改为手动调用快捷指令。");
+});
+
+// 离开前台即取消，避免返回页面后突然调用。
 document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
-        cancelOnLeave();
+        cancelTest("[TEST] 页面进入后台，自动调用已取消。");
     }
 });
 
-window.addEventListener("pagehide", cancelOnLeave);
+window.addEventListener("pagehide", () => {
+    cancelTest("[TEST] 已离开页面，自动调用已取消。");
+});
+
+get("timer").textContent = formatTime(PERIOD);
+loadLastCheckIn();
 
 setInterval(update, 250);
-update();
 </script>
+</body>
+</html>
