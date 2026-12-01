@@ -9,338 +9,742 @@
 <title>SENTINEL</title>
 
 <style>
-* {
-    box-sizing: border-box;
+* { box-sizing: border-box; }
+
+:root {
+    color-scheme: dark;
+    --bg: #090e17;
+    --panel: #111c2b;
+    --line: #29394c;
+    --green: #73e2b5;
+    --gold: #edc38a;
+    --muted: #8c9db5;
 }
 
 body {
-    background: #090e17;
-    color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-    padding: 24px;
     margin: 0;
-    text-align: center;
+    background: var(--bg);
+    color: #edf3fa;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
 }
 
-.panel {
-    background: #131d2b;
-    border: 1px solid #29394c;
-    border-radius: 20px;
-    padding: 25px;
-    margin: 20px auto;
-    max-width: 450px;
+main {
+    max-width: 880px;
+    margin: auto;
+    padding: 28px 20px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+}
+
+.brand {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 5px;
+}
+
+.badge {
+    color: var(--green);
+    border: 1px solid #345548;
+    border-radius: 30px;
+    padding: 5px 10px;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.intro { margin: 30px 0 22px; }
+
+.label {
+    color: var(--muted);
+    font: 10px monospace;
+    letter-spacing: 2px;
 }
 
 h1 {
-    letter-spacing: 6px;
+    font-size: 28px;
+    margin: 8px 0;
+    font-weight: 550;
+}
+
+p { color: var(--muted); }
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.card {
+    background: linear-gradient(140deg, #152235, #0e1724);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 25px;
+}
+
+.hero { text-align: center; }
+
+.ring {
+    --progress: 0%;
+    width: 210px;
+    height: 210px;
+    padding: 2px;
+    border-radius: 50%;
+    margin: 25px auto;
+    background: conic-gradient(
+        var(--green) var(--progress),
+        #28364a 0
+    );
+}
+
+.ring-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #101b2a;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 #timer {
-    font-size: clamp(32px, 10vw, 48px);
-    font-weight: bold;
+    font-size: 42px;
     font-variant-numeric: tabular-nums;
-    color: #48e5ae;
+    font-weight: 500;
 }
 
-#status {
-    color: #48e5ae;
+.small {
+    font-size: 12px;
+    color: var(--muted);
 }
 
-button,
-a {
-    display: block;
-    width: 100%;
-    padding: 17px;
-    margin-top: 12px;
-    border: 0;
+button, select {
+    font: inherit;
+    min-height: 46px;
     border-radius: 12px;
-    font-size: 16px;
-    text-decoration: none;
+}
+
+button {
+    width: 100%;
+    padding: 12px 15px;
+    margin-top: 10px;
+    border: 1px solid #3a4d66;
+    background: #1b2b40;
+    color: #edf3fa;
     cursor: pointer;
 }
 
-.confirm {
-    background: #48e5ae;
-    color: #071710;
-}
-
-.test {
-    background: #243448;
-    color: white;
-}
-
-.warning {
-    color: #ff6262 !important;
-}
-
-small {
-    color: #8595ab;
+button.primary {
+    background: var(--green);
+    color: #08271b;
+    border-color: var(--green);
+    font-weight: 650;
 }
 
 button:disabled {
-    opacity: 0.4;
+    opacity: .35;
     cursor: default;
 }
 
-button:focus-visible,
-a:focus-visible {
-    outline: 3px solid white;
-    outline-offset: 3px;
+button:focus-visible, select:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
 }
 
-.note {
-    max-width: 450px;
-    margin: 20px auto;
-    color: #8595ab;
+select {
+    width: 100%;
+    margin: 10px 0;
+    padding: 9px;
+    color: white;
+    background: #0b1421;
+    border: 1px solid #3a4d66;
+}
+
+.steps {
+    display: flex;
+    gap: 8px;
+    margin: 22px 0 28px;
+}
+
+.step {
+    flex: 1;
+    padding-top: 9px;
+    border-top: 3px solid #2d3d53;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.step.active {
+    border-color: var(--green);
+    color: #d6f4e8;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #26354a;
     font-size: 12px;
-    line-height: 1.8;
 }
 
-#log {
-    font-size: 14px;
-    line-height: 1.7;
-    overflow-wrap: anywhere;
+.value {
+    color: var(--green);
+    text-align: right;
+}
+
+#logs {
+    height: 130px;
+    overflow: auto;
+    margin-top: 20px;
+    color: #95aac2;
+    font: 11px/1.8 monospace;
+}
+
+#logs div { padding: 3px 0; }
+
+footer {
+    margin: 22px 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: #030810df;
+    backdrop-filter: blur(12px);
+    display: grid;
+    place-items: center;
+    padding: 22px;
+}
+
+.modal[hidden] { display: none; }
+
+.dialog {
+    width: min(100%, 450px);
+    padding: 30px;
+    border: 1px solid #667994;
+    border-radius: 24px;
+    background: linear-gradient(140deg, #1b2a40, #0e1725);
+    box-shadow: 0 30px 100px #0008;
+}
+
+.dialog.final { border-color: var(--gold); }
+
+.eyebrow {
+    color: var(--gold);
+    font: 11px monospace;
+    letter-spacing: 2px;
+}
+
+.dialog h2 {
+    font-size: 28px;
+    margin: 18px 0 10px;
+}
+
+#count {
+    color: var(--gold);
+    font: 54px monospace;
+    margin: 20px 0 8px;
+}
+
+.track {
+    height: 3px;
+    overflow: hidden;
+    background: #2d3c51;
+    border-radius: 3px;
+}
+
+#bar {
+    width: 100%;
+    height: 100%;
+    background: var(--gold);
+    transition: width .2s linear;
+}
+
+@media (max-width: 650px) {
+    .grid { grid-template-columns: 1fr; }
+    .brand { font-size: 20px; }
+    .badge { font-size: 9px; }
 }
 </style>
 </head>
 
 <body>
-<h1>SENTINEL</h1>
-<small>LOCAL CHECK-IN DEMO · V1.1</small>
+<main id="app">
+    <header>
+        <div class="brand">SENTINEL</div>
+        <span class="badge">LOCAL DEMO</span>
+    </header>
 
-<div class="panel">
-    <p id="status" role="status">等待首次确认</p>
-    <small>距离下次状态确认</small>
+    <div class="intro">
+        <div class="label">CHECK-IN PROTOCOL</div>
+        <h1>有序确认，从容响应。</h1>
+        <p>手动启动一次测试，体验多级状态确认。</p>
+    </div>
 
-    <div id="timer">00:00:03</div>
-    <p id="last">尚无确认记录</p>
+    <div class="grid">
+        <section class="card hero">
+            <div class="label" id="mode">STANDBY / 等待启动</div>
 
-    <button class="confirm" id="checkButton">
-        确认当前状态正常 · 启动测试
-    </button>
+            <div class="ring" id="ring">
+                <div class="ring-inner">
+                    <span class="small">距离首次确认</span>
+                    <span id="timer">00:00:03</span>
+                    <span class="small" id="state">测试尚未开始</span>
+                </div>
+            </div>
 
-    <button class="test" id="cancelButton" disabled>
-        取消倒计时测试
-    </button>
+            <label class="small" for="period">主倒计时时长</label>
+            <select id="period">
+                <option value="3">3 秒 · 快速测试</option>
+                <option value="60">1 分钟</option>
+                <option value="64800">18 小时 · 仅前台演示</option>
+            </select>
 
-    <a class="test"
-       id="shortcutLink"
-       href="shortcuts://run-shortcut?name=SENTINEL">
-        测试声音与振动
-    </a>
+            <button class="primary" id="start">启动确认测试</button>
+            <button id="stop" disabled>取消整个流程</button>
 
-    <small>手动运行手机上已有的 SENTINEL 快捷指令</small>
+            <p class="small" id="last">尚无本地确认记录</p>
+        </section>
+
+        <section class="card">
+            <div class="label">RESPONSE SEQUENCE / 确认流程</div>
+
+            <div class="steps">
+                <div class="step" id="step1">01<br>主倒计时</div>
+                <div class="step" id="step2">02<br>首次确认</div>
+                <div class="step" id="step3">03<br>最后确认</div>
+            </div>
+
+            <div class="label">REMINDER READINESS / 提醒准备</div>
+
+            <div class="row">
+                <span>本页提示音</span>
+                <span class="value" id="audioState">等待手动启用</span>
+            </div>
+
+            <div class="row">
+                <span>本地确认记录</span>
+                <span class="value" id="recordState">待确认</span>
+            </div>
+
+            <div class="row">
+                <span>当前流程</span>
+                <span class="value" id="flowState">未启动</span>
+            </div>
+
+            <div class="row">
+                <span>文件与消息发送</span>
+                <span class="small">无此功能</span>
+            </div>
+
+            <div id="logs" role="log" aria-label="流程日志"></div>
+            <button id="clear">清除本地确认记录</button>
+        </section>
+    </div>
+
+    <footer>
+        主倒计时结束后，首次确认等待 30 秒，再进入最后确认 30 秒。
+        每一级都可确认或取消。最后超时仅结束本次测试。
+        提示音在本页播放，没有文件发送、联系人或快捷指令调用。
+        锁屏、后台或离开页面会取消流程，不能保证后台提醒。
+    </footer>
+</main>
+
+<div class="modal" id="modal" hidden>
+    <section class="dialog"
+             id="dialog"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="dialogTitle"
+             aria-describedby="dialogText">
+
+        <div class="eyebrow" id="stageLabel">CONFIRMATION 01</div>
+        <h2 id="dialogTitle">请确认当前状态</h2>
+        <p id="dialogText">主倒计时已结束，请确认当前状态。</p>
+
+        <div id="count" role="timer">30</div>
+        <div class="track"><div id="bar"></div></div>
+
+        <p class="small" id="next">
+            30 秒未操作，将进入最后确认。
+        </p>
+
+        <button class="primary" id="confirm">
+            我已确认 · 完成本次测试
+        </button>
+
+        <button id="cancelModal">取消整个流程</button>
+    </section>
 </div>
-
-<div class="panel">
-    <small>SYSTEM DIAGNOSTICS</small>
-    <p id="periodLabel">测试周期：3 秒</p>
-    <p>运行模式：LOCAL DEMO</p>
-    <p>文件发送：DISABLED</p>
-    <p>签到记录：仅本地浏览器</p>
-
-    <p id="log" role="status" aria-live="polite">
-        [SYSTEM] Ready.
-    </p>
-</div>
-
-<p class="note">
-    点击确认后启动倒计时，可随时取消。
-    到期时仅在页面前台尝试打开 SENTINEL 快捷指令。
-    iPhone 可能拦截自动跳转，届时请手动点击「测试声音与振动」。
-    切到后台、锁屏或离开页面会取消自动调用。
-    刷新页面不会自动重新启动测试。
-    本页不发送消息或文件；快捷指令执行什么操作，
-    取决于你在手机中设置的内容。
-</p>
 
 <script>
 "use strict";
 
-// 当前为 3 秒测试。
-// 如需改为 18 小时：
-// const PERIOD = 18 * 60 * 60 * 1000;
-const PERIOD = 3 * 1000;
+const CONFIRM_SECONDS = 30;
+const LAST_SECONDS = 30;
+const STORAGE_KEY = "sentinel_confirmed_v2";
 
-const SHORTCUT_NAME = "SENTINEL";
-const SHORTCUT_URL =
-    "shortcuts://run-shortcut?name=" +
-    encodeURIComponent(SHORTCUT_NAME);
+const $ = id => document.getElementById(id);
 
-const STORAGE_KEY = "sentinel_last";
-const get = id => document.getElementById(id);
-
-let lastCheckIn = null;
+let phase = "idle";
 let deadline = 0;
-let armed = false;
+let phaseDuration = 0;
+let ticker = null;
+let audioContext = null;
+let audioVersion = 0;
+const soundingNodes = new Set();
 
-// 设置手动调用链接。
-get("shortcutLink").href = SHORTCUT_URL;
+function log(message) {
+    const row = document.createElement("div");
+    row.textContent =
+        new Date().toLocaleTimeString() + "  " + message;
 
-get("periodLabel").textContent =
-    "测试周期：" + formatDuration(PERIOD);
+    $("logs").prepend(row);
 
-function formatDuration(milliseconds) {
-    const seconds = milliseconds / 1000;
-
-    if (seconds % 3600 === 0) {
-        return seconds / 3600 + " 小时";
+    while ($("logs").children.length > 20) {
+        $("logs").lastChild.remove();
     }
-
-    if (seconds % 60 === 0) {
-        return seconds / 60 + " 分钟";
-    }
-
-    return seconds + " 秒";
 }
 
 function formatTime(milliseconds) {
-    const seconds = Math.ceil(
-        Math.max(0, milliseconds) / 1000
-    );
+    const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
 
     return [
         Math.floor(seconds / 3600),
         Math.floor(seconds / 60) % 60,
         seconds % 60
-    ]
-        .map(value => String(value).padStart(2, "0"))
-        .join(":");
+    ].map(n => String(n).padStart(2, "0")).join(":");
 }
 
-function loadLastCheckIn() {
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const value = Number(raw);
+function setSteps(number) {
+    for (let i = 1; i <= 3; i++) {
+        $("step" + i).classList.toggle("active", i <= number);
+    }
+}
 
-        if (
-            raw !== null &&
-            Number.isFinite(value) &&
-            value > 0
-        ) {
-            lastCheckIn = value;
+function stopSound() {
+    for (const node of soundingNodes) {
+        try { node.stop(); } catch {}
+    }
+    soundingNodes.clear();
+}
+
+function enableSound() {
+    const version = ++audioVersion;
+
+    try {
+        const AudioClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioClass) {
+            $("audioState").textContent = "不可用 · 文字提醒";
+            return;
         }
-    } catch {
-        get("log").textContent =
-            "[LOCAL] 浏览器无法读取本地记录。";
-    }
 
-    if (lastCheckIn !== null) {
-        get("last").textContent =
-            "最近确认：" +
-            new Date(lastCheckIn).toLocaleString();
+        audioContext = audioContext || new AudioClass();
+
+        audioContext.resume().then(() => {
+            if (version !== audioVersion || phase === "idle") return;
+            $("audioState").textContent = "已启用 · 本页播放";
+        }).catch(() => {
+            if (version === audioVersion) {
+                $("audioState").textContent = "不可用 · 文字提醒";
+            }
+        });
+    } catch {
+        $("audioState").textContent = "不可用 · 文字提醒";
     }
 }
 
-function checkIn() {
-    lastCheckIn = Date.now();
-    deadline = lastCheckIn + PERIOD;
-    armed = true;
+function playTone(isFinal) {
+    if (!audioContext || audioContext.state !== "running") return;
 
-    let saved = true;
+    const start = audioContext.currentTime;
+    const frequencies = isFinal
+        ? [740, 988, 622, 988]
+        : [740, 988];
 
-    try {
-        localStorage.setItem(
-            STORAGE_KEY,
-            String(lastCheckIn)
-        );
-    } catch {
-        saved = false;
+    frequencies.forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const time = start + index * 0.28;
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+
+        gain.gain.setValueAtTime(0, time);
+        gain.gain.linearRampToValueAtTime(0.10, time + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.65);
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        soundingNodes.add(oscillator);
+
+        oscillator.onended = () => {
+            soundingNodes.delete(oscillator);
+            oscillator.disconnect();
+            gain.disconnect();
+        };
+
+        oscillator.start(time);
+        oscillator.stop(time + 0.7);
+    });
+}
+
+function showModal() {
+    $("modal").hidden = false;
+    $("app").inert = true;
+    $("confirm").focus();
+}
+
+function hideModal() {
+    $("modal").hidden = true;
+    $("app").inert = false;
+}
+
+function finish(message, confirmed = false) {
+    phase = "idle";
+    deadline = 0;
+
+    clearInterval(ticker);
+    ticker = null;
+
+    ++audioVersion;
+    stopSound();
+
+    if (audioContext) {
+        audioContext.suspend().catch(() => {});
     }
 
-    get("last").textContent =
-        "最近确认：" +
-        new Date(lastCheckIn).toLocaleString();
+    hideModal();
 
-    get("status").textContent = "状态已确认 · 测试进行中";
-    get("status").classList.remove("warning");
-    get("timer").classList.remove("warning");
+    $("period").disabled = false;
+    $("start").disabled = false;
+    $("stop").disabled = true;
+    $("mode").textContent = "STANDBY / 流程结束";
+    $("state").textContent = message;
+    $("flowState").textContent = message;
+    $("audioState").textContent = "待机";
+    setSteps(0);
 
-    get("cancelButton").disabled = false;
-    get("checkButton").textContent = "重新确认 · 重新开始测试";
+    if (confirmed) {
+        const now = Date.now();
+        let saved = true;
 
-    get("log").textContent = saved
-        ? "[TEST] 已启动，到期尝试打开 SENTINEL。"
-        : "[TEST] 已启动，但本次记录无法保存到浏览器。";
+        try {
+            localStorage.setItem(STORAGE_KEY, String(now));
+        } catch {
+            saved = false;
+        }
 
+        $("last").textContent =
+            "最近确认：" + new Date(now).toLocaleString();
+
+        $("recordState").textContent = saved
+            ? "已保存本地"
+            : "仅当前页面";
+
+        if (!saved) log("浏览器无法保存记录");
+    }
+
+    log(message);
+    $("start").focus();
+}
+
+function enterConfirmation(isFinal) {
+    phase = isFinal ? "final" : "first";
+    phaseDuration =
+        (isFinal ? LAST_SECONDS : CONFIRM_SECONDS) * 1000;
+    deadline = Date.now() + phaseDuration;
+
+    $("dialog").classList.toggle("final", isFinal);
+
+    $("stageLabel").textContent = isFinal
+        ? "FINAL CONFIRMATION / 最后确认"
+        : "CONFIRMATION 01 / 首次确认";
+
+    $("dialogTitle").textContent = isFinal
+        ? "最后一次确认"
+        : "请确认当前状态";
+
+    $("dialogText").textContent = isFinal
+        ? "仍未收到操作。你可以完成确认，或取消本次测试。"
+        : "主倒计时已结束，请确认当前状态。";
+
+    $("next").textContent = isFinal
+        ? LAST_SECONDS + " 秒未操作，本次测试将结束。"
+        : CONFIRM_SECONDS + " 秒未操作，将进入最后确认。";
+
+    $("flowState").textContent = isFinal
+        ? "等待最后确认"
+        : "等待首次确认";
+
+    $("state").textContent = isFinal
+        ? "最后确认中"
+        : "首次确认中";
+
+    setSteps(isFinal ? 3 : 2);
+    log(isFinal ? "进入最后确认" : "进入首次确认");
+
+    showModal();
+    playTone(isFinal);
     update();
 }
 
-function cancelTest(message = "[TEST] 已取消，不会自动调用快捷指令。") {
-    if (!armed) return;
-
-    armed = false;
-    deadline = 0;
-
-    get("cancelButton").disabled = true;
-    get("checkButton").textContent = "确认当前状态正常 · 启动测试";
-    get("status").textContent = "测试已取消";
-    get("status").classList.remove("warning");
-    get("log").textContent = message;
-}
-
 function update() {
-    if (!armed) return;
+    if (phase === "idle") return;
 
     const remaining = Math.max(0, deadline - Date.now());
-    get("timer").textContent = formatTime(remaining);
 
-    if (remaining > 0) return;
+    if (phase === "main") {
+        $("timer").textContent = formatTime(remaining);
 
-    // 先解除，防止每次刷新计时器都重复调用。
-    armed = false;
-    deadline = 0;
+        const progress = Math.min(
+            100,
+            Math.max(0, 100 * (1 - remaining / phaseDuration))
+        );
 
-    get("cancelButton").disabled = true;
-    get("checkButton").textContent = "确认当前状态正常 · 启动测试";
-    get("timer").classList.add("warning");
-    get("status").classList.add("warning");
-    get("status").textContent = "测试到期 · 请重新确认状态";
+        $("ring").style.setProperty("--progress", progress + "%");
 
-    if (document.visibilityState !== "visible") {
-        get("log").textContent =
-            "[TEST] 已到期。请手动点击「测试声音与振动」。";
+        if (remaining === 0) {
+            enterConfirmation(false);
+        }
+
         return;
     }
 
-    get("log").textContent =
-        "[TEST] 已尝试打开 SENTINEL。" +
-        "若没有打开，请点击「测试声音与振动」。";
+    $("count").textContent = String(
+        Math.ceil(remaining / 1000)
+    ).padStart(2, "0");
 
-    try {
-        window.location.href = SHORTCUT_URL;
-    } catch {
-        get("log").textContent =
-            "[TEST] 浏览器未允许自动打开。" +
-            "请点击「测试声音与振动」。";
+    $("bar").style.width =
+        Math.min(100, remaining / phaseDuration * 100) + "%";
+
+    if (remaining === 0) {
+        if (phase === "first") {
+            enterConfirmation(true);
+        } else {
+            finish("测试结束 · 未收到确认");
+        }
     }
 }
 
-get("checkButton").addEventListener("click", checkIn);
+function start() {
+    if (phase !== "idle") return;
 
-get("cancelButton").addEventListener("click", () => {
-    cancelTest();
+    phase = "main";
+    phaseDuration = Number($("period").value) * 1000;
+    deadline = Date.now() + phaseDuration;
+
+    $("start").disabled = true;
+    $("stop").disabled = false;
+    $("period").disabled = true;
+    $("mode").textContent = "ACTIVE / 流程运行中";
+    $("state").textContent = "到期后弹出确认窗口";
+    $("flowState").textContent = "主倒计时运行中";
+
+    setSteps(1);
+    enableSound();
+    log("手动启动确认测试");
+
+    update();
+    ticker = setInterval(update, 200);
+}
+
+$("start").addEventListener("click", start);
+
+$("stop").addEventListener("click", () => {
+    finish("已取消");
 });
 
-get("shortcutLink").addEventListener("click", () => {
-    cancelTest("[TEST] 倒计时已停止，改为手动调用快捷指令。");
+$("cancelModal").addEventListener("click", () => {
+    finish("已取消");
 });
 
-// 离开前台即取消，避免返回页面后突然调用。
+$("confirm").addEventListener("click", () => {
+    finish("确认完成", true);
+});
+
+$("period").addEventListener("change", () => {
+    $("timer").textContent =
+        formatTime(Number($("period").value) * 1000);
+
+    $("ring").style.setProperty("--progress", "0%");
+});
+
+$("clear").addEventListener("click", () => {
+    try {
+        localStorage.removeItem(STORAGE_KEY);
+        $("last").textContent = "尚无本地确认记录";
+        $("recordState").textContent = "待确认";
+        log("已清除本地确认记录");
+    } catch {
+        log("浏览器未允许清除本地记录");
+    }
+});
+
 document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-        cancelTest("[TEST] 页面进入后台，自动调用已取消。");
+    if (document.hidden && phase !== "idle") {
+        finish("进入后台 · 测试已取消");
     }
 });
 
 window.addEventListener("pagehide", () => {
-    cancelTest("[TEST] 已离开页面，自动调用已取消。");
+    if (phase !== "idle") {
+        finish("离开页面 · 测试已取消");
+    }
 });
 
-get("timer").textContent = formatTime(PERIOD);
-loadLastCheckIn();
+document.addEventListener("keydown", event => {
+    if ($("modal").hidden) return;
 
-setInterval(update, 250);
+    if (event.key === "Escape") {
+        event.preventDefault();
+        finish("已取消");
+    }
+
+    if (event.key === "Tab") {
+        const first = $("confirm");
+        const last = $("cancelModal");
+
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (
+            !event.shiftKey &&
+            document.activeElement === last
+        ) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
+});
+
+try {
+    const stored = Number(localStorage.getItem(STORAGE_KEY));
+
+    if (Number.isFinite(stored) && stored > 0) {
+        $("last").textContent =
+            "最近确认：" + new Date(stored).toLocaleString();
+
+        $("recordState").textContent = "已有本地记录";
+    }
+} catch {}
+
+$("timer").textContent =
+    formatTime(Number($("period").value) * 1000);
+
+log("界面就绪 · 等待手动启动");
 </script>
 </body>
 </html>
