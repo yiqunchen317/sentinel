@@ -1,750 +1,105 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090e17">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="SENTINEL">
-<title>SENTINEL</title>
-
+<title>SENTINEL · 多级确认演示</title>
 <style>
-* { box-sizing: border-box; }
+*{box-sizing:border-box}body{margin:0;background:#090e17;color:#e6edf6;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}main{max-width:920px;margin:auto;padding:32px 22px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #263346;padding-bottom:22px}.brand{letter-spacing:6px;font-size:24px;font-weight:700}.tag,.label{font:10px ui-monospace,monospace;letter-spacing:2px;color:#8193ad}.tag{border:1px solid #304339;border-radius:30px;padding:7px 12px;color:#74dfb6}.intro{margin:35px 0 22px}h1{font-size:28px;margin:0 0 8px;font-weight:550}p{color:#94a5bc;margin:8px 0}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}.card{background:linear-gradient(135deg,#142031,#0e1724);border:1px solid #28364b;border-radius:22px;padding:26px}.hero{text-align:center}.ring{--progress:0%;width:208px;height:208px;margin:24px auto;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#6ee4b8 var(--progress),#243247 0);padding:2px}.ring>div{background:#101b2a;width:100%;height:100%;border-radius:50%;display:flex;flex-direction:column;justify-content:center}.time{font-size:43px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:1px}.muted{font-size:12px;color:#8193ad}button,select{font:inherit;border-radius:12px;min-height:46px}button{cursor:pointer;border:1px solid #3a4b62;background:#1c2b40;color:#e6edf6;padding:12px 18px}button.primary{background:#74dfb6;border-color:#74dfb6;color:#09231b;font-weight:650}.actions{display:flex;gap:10px;margin-top:20px}.actions>*{flex:1}button:disabled{opacity:.35;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:4px}select{background:#0b1421;border:1px solid #3a4b62;color:#e6edf6;padding:8px;width:100%;margin-top:12px}.steps{display:flex;gap:8px;margin:20px 0}.step{flex:1;border-top:3px solid #2c3b50;padding-top:9px;font-size:11px;color:#8193ad}.step.active{border-color:#74dfb6;color:#d6f5e9}.row{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #253247;font-size:13px}.value{color:#74dfb6;text-align:right}.logs{max-height:130px;overflow:auto;font:11px ui-monospace,monospace;color:#8ea4bb;margin-top:18px}.logs div{padding:4px 0}footer{font-size:12px;color:#7d8da4;margin:22px 0}.modal{position:fixed;inset:0;background:#030810d9;backdrop-filter:blur(12px);display:grid;place-items:center;padding:22px;z-index:10}.modal[hidden]{display:none}.dialog{width:min(100%,470px);padding:30px;background:linear-gradient(140deg,#1b293c,#0e1725);border:1px solid #62718b;border-radius:24px;box-shadow:0 35px 120px #0008}.dialog.final{border-color:#bc9763}.eyebrow{font:11px ui-monospace,monospace;letter-spacing:3px;color:#e6bd80}.dialog h2{font-size:28px;margin:16px 0 10px}.dialog .count{font:52px ui-monospace,monospace;color:#e6bd80;margin:20px 0 5px}.bar{height:3px;background:#29384d;border-radius:4px;overflow:hidden}.bar>div{height:100%;background:#e6bd80;transition:width .2s}.dialog small{color:#9caec4}.full{width:100%;margin-top:10px}@media(max-width:650px){.grid{grid-template-columns:1fr}.brand{font-size:20px}.tag{font-size:9px}.intro{margin-top:26px}}
 
-:root {
-    color-scheme: dark;
-    --bg: #090e17;
-    --panel: #111c2b;
-    --line: #29394c;
-    --green: #73e2b5;
-    --gold: #edc38a;
-    --muted: #8c9db5;
-}
+.dialog{max-height:94svh;overflow:auto}.dialog.final{width:min(100%,560px)}
+.telemetry{margin:16px 0;background:#080f19;border:1px solid #30445b;border-radius:14px;padding:16px;position:relative;overflow:hidden}
+.telemetry[hidden]{display:none}.telemetry:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,#93bffb04 3px 4px);pointer-events:none}
+.tele-head{display:flex;justify-content:space-between;font:10px monospace;color:#84b8d6;letter-spacing:1px}.stage-line{display:flex;align-items:center;gap:12px;margin:15px 0;color:#dbe9fa;font-size:14px}.spinner{width:19px;height:19px;border:2px solid #264157;border-top-color:#77e2c4;border-radius:50%;animation:spin 1s linear infinite;flex-shrink:0}.terminal{font:11px/1.8 monospace;color:#78bba5;min-height:74px;white-space:pre-wrap}.checks{display:flex;gap:5px;margin-top:12px}.checks span{height:3px;background:#27394a;flex:1}.checks span.done{background:#74dfb6}
+.dialog.critical{border-color:#ff6472;box-shadow:0 0 70px #ff34481a}.dialog.critical .count,.dialog.critical .eyebrow{color:#ff6472}.dialog.critical .bar>div{background:#ff6472}.critical .spinner{border-top-color:#ff6472}.critical .stage-line{color:#ffadb4}.critical .count{animation:breathe 1s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes breathe{50%{text-shadow:0 0 24px #ff344866}}@media(prefers-reduced-motion:reduce){.spinner,.critical .count{animation:none}}
 
-body {
-    margin: 0;
-    background: var(--bg);
-    color: #edf3fa;
-    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-    line-height: 1.6;
-}
+body{background:radial-gradient(ellipse at 50% 0,#12273d 0,transparent 52%),#060b12;background-attachment:fixed}body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(#72c7ee06 1px,transparent 1px),linear-gradient(90deg,#72c7ee06 1px,transparent 1px);background-size:48px 48px;pointer-events:none;mask-image:linear-gradient(#000,transparent)}.card{box-shadow:inset 0 1px #c6eaff09,0 20px 80px #0003}.brand{color:#dcefff;text-shadow:0 0 30px #6dc9ff55}.tag{box-shadow:0 0 18px #74dfb610}.modal{background:radial-gradient(ellipse at center,#10263eea,#02060af5);padding:18px;overflow:auto}.dialog{position:relative;width:min(100%,580px);border-radius:12px;background:linear-gradient(135deg,#102034f5,#080f1bf9);border-color:#5d9aba88;box-shadow:0 0 0 6px #4faaff04,0 0 100px #1f8cce18,inset 0 0 70px #168aff05;padding:28px}.dialog.final{width:min(100%,720px);border-color:#60d9d199}.dialog:before,.dialog:after{content:"";position:absolute;width:30px;height:30px;pointer-events:none;border-color:#8bd9ed;border-style:solid}.dialog:before{top:-1px;left:-1px;border-width:2px 0 0 2px}.dialog:after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}.eyebrow{display:flex;align-items:center;gap:9px;font-size:10px;color:#83d4e7}.eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:#74eacb;box-shadow:0 0 12px #74eacb;animation:beacon 2s ease-in-out infinite}.dialog h2{letter-spacing:1px;font-size:30px;margin-top:18px}.dialog p{font-size:13px}.count-zone{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:12px 0 18px}.count-halo{--arc:100%;position:relative;display:grid;place-items:center;width:136px;height:136px;flex-shrink:0;border-radius:50%;background:conic-gradient(#74e5d1 var(--arc),#1c3144 0);padding:2px;box-shadow:0 0 32px #51c2df12}.count-halo:after{content:"";position:absolute;inset:-9px;border:1px dashed #5992aa55;border-radius:50%;animation:spin 45s linear infinite}.count-core{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#0c1827}.dialog .count{margin:0;font-size:52px;color:#a9efe3;line-height:1.2}.count-caption{font:8px monospace;letter-spacing:2px;color:#71a4b9}.signal-panel{flex:1;min-width:0}.signal-label{display:flex;justify-content:space-between;color:#7eabc2;font:9px monospace;letter-spacing:1px}.waveform{display:flex;align-items:center;gap:4px;height:48px;margin:12px 0;overflow:hidden}.waveform i{display:block;width:3px;flex:1;max-width:6px;height:15%;background:linear-gradient(#85f3d7,#3b87a6);border-radius:2px;animation:wave 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-97ms)}.signal-note{font:9px monospace;color:#527d96;letter-spacing:1px}.bar{height:2px}.bar>div{background:#7fe9cf;box-shadow:0 0 10px #7fe9cf}.telemetry{margin:12px 0 18px;border-color:#34657b70;border-radius:8px;padding:16px;background:linear-gradient(110deg,#07151e,#07101b);min-height:205px}.telemetry:after{content:"";position:absolute;left:0;right:0;height:60px;top:-60px;background:linear-gradient(transparent,#67d9ea08,transparent);animation:scan 5s linear infinite;pointer-events:none}.stage-line{font-size:15px;margin:14px 0}.terminal{min-height:66px;font-size:10px;letter-spacing:.3px;color:#6ea994}.terminal:after{content:"▌";color:#99eed7;animation:beacon 1s steps(2) infinite}.tele-head{font-size:9px;letter-spacing:.8px}.hud-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:13px}.hud-card{border:1px solid #254559;padding:8px;background:#0b1b284f}.hud-card b{display:block;font:9px monospace;color:#7498ae;letter-spacing:1px}.hud-card span{font:11px monospace;color:#b1eadc}.checks{gap:7px}.checks span{height:2px}.checks span.done{box-shadow:0 0 8px #74dfb650}.dialog button{border-radius:6px;font-size:13px;letter-spacing:.5px}.dialog button.primary{background:linear-gradient(100deg,#7de5c3,#59c7bb);box-shadow:0 0 25px #6ee3bc10}.dialog.critical{border-color:#ff5c70;box-shadow:0 0 100px #ff34481b,inset 0 0 70px #ff344807}.critical .count-halo{background:conic-gradient(#ff6478 var(--arc),#402131 0);box-shadow:0 0 30px #ff344822}.critical .count-halo:after{border-color:#ff647866;animation-duration:8s}.critical .waveform i{background:linear-gradient(#ff9aa6,#c33f61)}.critical .telemetry{border-color:#9c3f514f}.critical .eyebrow:before{background:#ff6478;box-shadow:0 0 12px #ff6478}.critical .terminal{color:#d68f9c}.critical .bar>div{box-shadow:0 0 15px #ff6478}.critical .count-core{background:#1b1220}.critical .signal-label{color:#da8d9a}.critical .checks span.done{background:#ec7a8e;box-shadow:0 0 8px #ff647855}.stage-flash{animation:stageReveal .6s ease-out}.modal[hidden]{display:none}
+@keyframes wave{0%{height:12%;opacity:.45}50%{height:80%;opacity:1}100%{height:30%;opacity:.7}}@keyframes beacon{50%{opacity:.35}}@keyframes scan{to{transform:translateY(360px)}}@keyframes stageReveal{from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:500px){.dialog{padding:20px}.dialog h2{font-size:25px}.count-halo{width:112px;height:112px}.dialog .count{font-size:44px}.count-zone{gap:20px}.signal-label{font-size:8px}.hud-card{padding:7px 5px}.hud-card b{font-size:8px}.telemetry{padding:13px}.tele-head{font-size:8px}.dialog p{font-size:12px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
-main {
-    max-width: 880px;
-    margin: auto;
-    padding: 28px 20px;
-}
 
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 22px;
-    border-bottom: 1px solid var(--line);
-}
-
-.brand {
-    font-size: 23px;
-    font-weight: 700;
-    letter-spacing: 5px;
-}
-
-.badge {
-    color: var(--green);
-    border: 1px solid #345548;
-    border-radius: 30px;
-    padding: 5px 10px;
-    font-size: 10px;
-    letter-spacing: 1px;
-}
-
-.intro { margin: 30px 0 22px; }
-
-.label {
-    color: var(--muted);
-    font: 10px monospace;
-    letter-spacing: 2px;
-}
-
-h1 {
-    font-size: 28px;
-    margin: 8px 0;
-    font-weight: 550;
-}
-
-p { color: var(--muted); }
-
-.grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-}
-
-.card {
-    background: linear-gradient(140deg, #152235, #0e1724);
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    padding: 25px;
-}
-
-.hero { text-align: center; }
-
-.ring {
-    --progress: 0%;
-    width: 210px;
-    height: 210px;
-    padding: 2px;
-    border-radius: 50%;
-    margin: 25px auto;
-    background: conic-gradient(
-        var(--green) var(--progress),
-        #28364a 0
-    );
-}
-
-.ring-inner {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: #101b2a;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-#timer {
-    font-size: 42px;
-    font-variant-numeric: tabular-nums;
-    font-weight: 500;
-}
-
-.small {
-    font-size: 12px;
-    color: var(--muted);
-}
-
-button, select {
-    font: inherit;
-    min-height: 46px;
-    border-radius: 12px;
-}
-
-button {
-    width: 100%;
-    padding: 12px 15px;
-    margin-top: 10px;
-    border: 1px solid #3a4d66;
-    background: #1b2b40;
-    color: #edf3fa;
-    cursor: pointer;
-}
-
-button.primary {
-    background: var(--green);
-    color: #08271b;
-    border-color: var(--green);
-    font-weight: 650;
-}
-
-button:disabled {
-    opacity: .35;
-    cursor: default;
-}
-
-button:focus-visible, select:focus-visible {
-    outline: 2px solid white;
-    outline-offset: 4px;
-}
-
-select {
-    width: 100%;
-    margin: 10px 0;
-    padding: 9px;
-    color: white;
-    background: #0b1421;
-    border: 1px solid #3a4d66;
-}
-
-.steps {
-    display: flex;
-    gap: 8px;
-    margin: 22px 0 28px;
-}
-
-.step {
-    flex: 1;
-    padding-top: 9px;
-    border-top: 3px solid #2d3d53;
-    font-size: 11px;
-    color: var(--muted);
-}
-
-.step.active {
-    border-color: var(--green);
-    color: #d6f4e8;
-}
-
-.row {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 13px 0;
-    border-bottom: 1px solid #26354a;
-    font-size: 12px;
-}
-
-.value {
-    color: var(--green);
-    text-align: right;
-}
-
-#logs {
-    height: 130px;
-    overflow: auto;
-    margin-top: 20px;
-    color: #95aac2;
-    font: 11px/1.8 monospace;
-}
-
-#logs div { padding: 3px 0; }
-
-footer {
-    margin: 22px 0;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.modal {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    background: #030810df;
-    backdrop-filter: blur(12px);
-    display: grid;
-    place-items: center;
-    padding: 22px;
-}
-
-.modal[hidden] { display: none; }
-
-.dialog {
-    width: min(100%, 450px);
-    padding: 30px;
-    border: 1px solid #667994;
-    border-radius: 24px;
-    background: linear-gradient(140deg, #1b2a40, #0e1725);
-    box-shadow: 0 30px 100px #0008;
-}
-
-.dialog.final { border-color: var(--gold); }
-
-.eyebrow {
-    color: var(--gold);
-    font: 11px monospace;
-    letter-spacing: 2px;
-}
-
-.dialog h2 {
-    font-size: 28px;
-    margin: 18px 0 10px;
-}
-
-#count {
-    color: var(--gold);
-    font: 54px monospace;
-    margin: 20px 0 8px;
-}
-
-.track {
-    height: 3px;
-    overflow: hidden;
-    background: #2d3c51;
-    border-radius: 3px;
-}
-
-#bar {
-    width: 100%;
-    height: 100%;
-    background: var(--gold);
-    transition: width .2s linear;
-}
-
-@media (max-width: 650px) {
-    .grid { grid-template-columns: 1fr; }
-    .brand { font-size: 20px; }
-    .badge { font-size: 9px; }
-}
-</style>
-</head>
-
-<body>
-<main id="app">
-    <header>
-        <div class="brand">SENTINEL</div>
-        <span class="badge">LOCAL DEMO</span>
-    </header>
-
-    <div class="intro">
-        <div class="label">CHECK-IN PROTOCOL</div>
-        <h1>有序确认，从容响应。</h1>
-        <p>手动启动一次测试，体验多级状态确认。</p>
-    </div>
-
-    <div class="grid">
-        <section class="card hero">
-            <div class="label" id="mode">STANDBY / 等待启动</div>
-
-            <div class="ring" id="ring">
-                <div class="ring-inner">
-                    <span class="small">距离首次确认</span>
-                    <span id="timer">00:00:03</span>
-                    <span class="small" id="state">测试尚未开始</span>
-                </div>
-            </div>
-
-            <label class="small" for="period">主倒计时时长</label>
-            <select id="period">
-                <option value="3">3 秒 · 快速测试</option>
-                <option value="60">1 分钟</option>
-                <option value="64800">18 小时 · 仅前台演示</option>
-            </select>
-
-            <button class="primary" id="start">启动确认测试</button>
-            <button id="stop" disabled>取消整个流程</button>
-
-            <p class="small" id="last">尚无本地确认记录</p>
-        </section>
-
-        <section class="card">
-            <div class="label">RESPONSE SEQUENCE / 确认流程</div>
-
-            <div class="steps">
-                <div class="step" id="step1">01<br>主倒计时</div>
-                <div class="step" id="step2">02<br>首次确认</div>
-                <div class="step" id="step3">03<br>最后确认</div>
-            </div>
-
-            <div class="label">REMINDER READINESS / 提醒准备</div>
-
-            <div class="row">
-                <span>本页提示音</span>
-                <span class="value" id="audioState">等待手动启用</span>
-            </div>
-
-            <div class="row">
-                <span>本地确认记录</span>
-                <span class="value" id="recordState">待确认</span>
-            </div>
-
-            <div class="row">
-                <span>当前流程</span>
-                <span class="value" id="flowState">未启动</span>
-            </div>
-
-            <div class="row">
-                <span>文件与消息发送</span>
-                <span class="small">无此功能</span>
-            </div>
-
-            <div id="logs" role="log" aria-label="流程日志"></div>
-            <button id="clear">清除本地确认记录</button>
-        </section>
-    </div>
-
-    <footer>
-        主倒计时结束后，首次确认等待 30 秒，再进入最后确认 30 秒。
-        每一级都可确认或取消。最后超时仅结束本次测试。
-        提示音在本页播放，没有文件发送、联系人或快捷指令调用。
-        锁屏、后台或离开页面会取消流程，不能保证后台提醒。
-    </footer>
+.process-console{height:92px;margin:10px 0;overflow:hidden;position:relative;background:#07132180;border-left:1px solid #3a6c8055;padding:4px 0 4px 12px}.process-ready{display:flex;gap:10px;align-items:center;height:100%;font:12px ui-monospace,monospace;color:#8fc8d0}.process-console pre{margin:0;white-space:pre;overflow:hidden;font:9px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#81bfae;letter-spacing:.1px;opacity:.9}.process-console pre[hidden]{display:none}.process-ready[hidden]{display:none}.process-console:after{content:"";position:absolute;inset:0;background:linear-gradient(#0c192880,transparent 25%,transparent 85%,#0c192855);pointer-events:none}.critical .process-console pre{color:#dc9ca7}.critical .process-ready{color:#dc9ca7}@media(max-width:500px){.process-console pre{font-size:8px}.process-ready{font-size:10px}.process-console{padding-left:7px}}
+.process-console{height:100px}.process-console pre{font-size:9px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.process-console:after{display:none}@media(max-width:500px){.process-console pre{font-size:8px;line-height:1.7}.process-console{height:112px}}
+</style></head>
+<body><main>
+<header><div class="brand">SENTINEL</div><span class="tag">LOCAL DEMO / 本地演示</span></header>
+<div class="intro"><div class="label">CHECK-IN PROTOCOL / 状态确认</div><h1>有序确认，从容响应。</h1><p>手动启动一次测试，体验两级确认与提醒。</p></div>
+<div class="grid">
+<section class="card hero"><div class="label" id="mode">STANDBY / 等待启动</div><div class="ring" id="ring"><div><span class="muted">距离首次确认</span><span class="time" id="timer">00:00:03</span><span class="muted" id="state">测试尚未开始</span></div></div>
+<label class="muted" for="period">主倒计时时长</label><select id="period"><option value="3">3 秒 · 快速演示</option><option value="60">1 分钟</option><option value="64800">18 小时 · 仅前台演示</option></select>
+<div class="actions"><button class="primary" id="start">启动确认测试</button><button id="stop" disabled>取消流程</button></div><p class="muted" id="last">尚无本地确认记录</p>
+</section>
+<section class="card"><div class="label">RESPONSE SEQUENCE / 确认流程</div>
+<div class="steps"><div class="step" id="step1">01<br>主倒计时</div><div class="step" id="step2">02<br>30 秒确认</div><div class="step" id="step3">03<br>最后确认</div></div>
+<div class="label" style="margin-top:28px">REMINDER READINESS / 提醒准备</div>
+<div class="row"><span>本页提示音</span><span class="value" id="audioState">等待手动启用</span></div>
+<div class="row"><span>本地确认记录</span><span class="value" id="recordState">待确认</span></div>
+<div class="row"><span>当前流程</span><span class="value" id="flowState">未启动</span></div>
+<div class="row"><span>文件与消息发送</span><span class="muted">无此功能</span></div>
+<div class="logs" id="logs" role="log" aria-label="流程日志"></div>
+<button class="full" id="clear">清除本地确认记录</button>
+</section></div>
+<footer>每一级都能确认或取消。主倒计时结束 → 首次确认 30 秒 → 最后确认 30 秒 → 测试结束。音频仅在本页播放；没有文件发送、联系人或快捷指令调用。锁屏、后台或离开页面会取消测试，不能用于可靠的后台安全监测。</footer>
 </main>
-
-<div class="modal" id="modal" hidden>
-    <section class="dialog"
-             id="dialog"
-             role="dialog"
-             aria-modal="true"
-             aria-labelledby="dialogTitle"
-             aria-describedby="dialogText">
-
-        <div class="eyebrow" id="stageLabel">CONFIRMATION 01</div>
-        <h2 id="dialogTitle">请确认当前状态</h2>
-        <p id="dialogText">主倒计时已结束，请确认当前状态。</p>
-
-        <div id="count" role="timer">30</div>
-        <div class="track"><div id="bar"></div></div>
-
-        <p class="small" id="next">
-            30 秒未操作，将进入最后确认。
-        </p>
-
-        <button class="primary" id="confirm">
-            我已确认 · 完成本次测试
-        </button>
-
-        <button id="cancelModal">取消整个流程</button>
-    </section>
-</div>
-
+<div class="modal" id="modal" hidden><section class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogText">
+<div class="eyebrow" id="stageLabel">CONFIRMATION 01 / 首次确认</div><h2 id="dialogTitle">请确认当前状态</h2><p id="dialogText">倒计时已结束。点击下方按钮完成本次确认。</p>
+<div class="count-zone"><div class="count-halo" id="countHalo"><div class="count-core"><div class="count" id="count">30</div><span class="count-caption">SECONDS LEFT</span></div></div><div class="signal-panel"><div class="signal-label"><span>PROCESS MONITOR</span><span id="signalMode">ACTIVE</span></div><div class="process-console" id="processConsole"><div class="process-ready" id="processReady"><span class="spinner" aria-hidden="true"></span><span>进程准备运行</span></div><pre id="processCode" aria-hidden="true" hidden></pre></div><div class="signal-note" id="processNote">等待首次确认结束 / 本地模拟进程</div></div></div><div class="bar"><div id="bar" style="width:100%"></div></div><p><small id="next">30 秒未操作，将进入最后确认。</small></p>
+<div class="telemetry" id="telemetry" hidden><div class="tele-head"><span>LOCAL DIAGNOSTICS</span><span>本地模拟 / 不实际发送</span></div><div class="stage-line"><span class="spinner" aria-hidden="true"></span><span id="diagTitle">初始化本地检查</span></div><div class="terminal" id="terminal"></div><div class="hud-cards"><div class="hud-card"><b>PROTOCOL</b><span id="hudProtocol">STAGE 01</span></div><div class="hud-card"><b>ENVIRONMENT</b><span>LOCAL DEMO</span></div><div class="hud-card"><b>OUTBOUND</b><span>DISABLED</span></div></div><div class="checks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+<button class="primary full" id="confirm">我已确认 · 结束本次测试</button><button class="full" id="cancelModal">取消整个流程</button>
+</section></div>
 <script>
 "use strict";
-
-const CONFIRM_SECONDS = 30;
-const LAST_SECONDS = 30;
-const STORAGE_KEY = "sentinel_confirmed_v2";
-
-const $ = id => document.getElementById(id);
-
-let phase = "idle";
-let deadline = 0;
-let phaseDuration = 0;
-let ticker = null;
-let audioContext = null;
-let audioVersion = 0;
-const soundingNodes = new Set();
-
-function log(message) {
-    const row = document.createElement("div");
-    row.textContent =
-        new Date().toLocaleTimeString() + "  " + message;
-
-    $("logs").prepend(row);
-
-    while ($("logs").children.length > 20) {
-        $("logs").lastChild.remove();
-    }
+const $=id=>document.getElementById(id);
+let phase="idle",deadline=0,total=3000,ctx=null,ticker=null,lastBeat=-1,diagStage=-1,audioEpoch=0;
+let terminalTarget="",terminalAt=0,processStage=-1;
+const processBatches=[
+ ['> demo.session.begin()', '[init] allocate virtual context', '[check] external actions disabled', '[ok] context ready; awaiting next stage'],
+ ['> ui.resources.prepare()', '[load] countdown / controls / status', '[verify] component map validated', '[ok] UI resources ready'],
+ ['> audio.engine.inspect()', '[check] local audio context', '[queue] first / final reminder cues', '[ok] reminder schedule prepared'],
+ ['> runtime.inspect()', '[check] foreground visibility', '[check] local clock / render loop', '[ok] runtime inspection complete'],
+ ['> mock.connector.prepare("默默")', '[mode] isolated demonstration', '[check] no external connection opened', '[ok] simulated connector ready'],
+ ['> demo.sequence.finalize()', '[check] sample resources ready', '[guard] outbound delivery disabled', '[ok] awaiting confirmation; end test next']
+];
+function updateProcess(stage,elapsed){
+ const within=elapsed-stage*5000;
+ const offsets=[0,450,1050,1850];
+ const batch=processBatches[stage];
+ const visible=offsets.filter(at=>within>=at).length;
+ if(stage!==processStage){processStage=stage;$("processCode").textContent="";}
+ const output=batch.slice(0,visible).map((line,i)=>String(stage*4+i+1).padStart(3,"0")+"  "+line).join("\n");
+ if($("processCode").textContent!==output)$("processCode").textContent=output;
+ $("signalMode").textContent=visible===batch.length?"COMPLETE / 阶段完成":"RUNNING / 模拟";
+ $("processNote").textContent=visible===batch.length?"本阶段完成 · 等待下一阶段":"按阶段执行 / 本地虚拟日志";
 }
-
-function formatTime(milliseconds) {
-    const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
-
-    return [
-        Math.floor(seconds / 3600),
-        Math.floor(seconds / 60) % 60,
-        seconds % 60
-    ].map(n => String(n).padStart(2, "0")).join(":");
-}
-
-function setSteps(number) {
-    for (let i = 1; i <= 3; i++) {
-        $("step" + i).classList.toggle("active", i <= number);
-    }
-}
-
-function stopSound() {
-    for (const node of soundingNodes) {
-        try { node.stop(); } catch {}
-    }
-    soundingNodes.clear();
-}
-
-function enableSound() {
-    const version = ++audioVersion;
-
-    try {
-        const AudioClass =
-            window.AudioContext || window.webkitAudioContext;
-
-        if (!AudioClass) {
-            $("audioState").textContent = "不可用 · 文字提醒";
-            return;
-        }
-
-        audioContext = audioContext || new AudioClass();
-
-        audioContext.resume().then(() => {
-            if (version !== audioVersion || phase === "idle") return;
-            $("audioState").textContent = "已启用 · 本页播放";
-        }).catch(() => {
-            if (version === audioVersion) {
-                $("audioState").textContent = "不可用 · 文字提醒";
-            }
-        });
-    } catch {
-        $("audioState").textContent = "不可用 · 文字提醒";
-    }
-}
-
-function playTone(isFinal) {
-    if (!audioContext || audioContext.state !== "running") return;
-
-    const start = audioContext.currentTime;
-    const frequencies = isFinal
-        ? [740, 988, 622, 988]
-        : [740, 988];
-
-    frequencies.forEach((frequency, index) => {
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-        const time = start + index * 0.28;
-
-        oscillator.type = "sine";
-        oscillator.frequency.value = frequency;
-
-        gain.gain.setValueAtTime(0, time);
-        gain.gain.linearRampToValueAtTime(0.10, time + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.65);
-
-        oscillator.connect(gain);
-        gain.connect(audioContext.destination);
-
-        soundingNodes.add(oscillator);
-
-        oscillator.onended = () => {
-            soundingNodes.delete(oscillator);
-            oscillator.disconnect();
-            gain.disconnect();
-        };
-
-        oscillator.start(time);
-        oscillator.stop(time + 0.7);
-    });
-}
-
-function showModal() {
-    $("modal").hidden = false;
-    $("app").inert = true;
-    $("confirm").focus();
-}
-
-function hideModal() {
-    $("modal").hidden = true;
-    $("app").inert = false;
-}
-
-function finish(message, confirmed = false) {
-    phase = "idle";
-    deadline = 0;
-
-    clearInterval(ticker);
-    ticker = null;
-
-    ++audioVersion;
-    stopSound();
-
-    if (audioContext) {
-        audioContext.suspend().catch(() => {});
-    }
-
-    hideModal();
-
-    $("period").disabled = false;
-    $("start").disabled = false;
-    $("stop").disabled = true;
-    $("mode").textContent = "STANDBY / 流程结束";
-    $("state").textContent = message;
-    $("flowState").textContent = message;
-    $("audioState").textContent = "待机";
-    setSteps(0);
-
-    if (confirmed) {
-        const now = Date.now();
-        let saved = true;
-
-        try {
-            localStorage.setItem(STORAGE_KEY, String(now));
-        } catch {
-            saved = false;
-        }
-
-        $("last").textContent =
-            "最近确认：" + new Date(now).toLocaleString();
-
-        $("recordState").textContent = saved
-            ? "已保存本地"
-            : "仅当前页面";
-
-        if (!saved) log("浏览器无法保存记录");
-    }
-
-    log(message);
-    $("start").focus();
-}
-
-function enterConfirmation(isFinal) {
-    phase = isFinal ? "final" : "first";
-    phaseDuration =
-        (isFinal ? LAST_SECONDS : CONFIRM_SECONDS) * 1000;
-    deadline = Date.now() + phaseDuration;
-
-    $("dialog").classList.toggle("final", isFinal);
-
-    $("stageLabel").textContent = isFinal
-        ? "FINAL CONFIRMATION / 最后确认"
-        : "CONFIRMATION 01 / 首次确认";
-
-    $("dialogTitle").textContent = isFinal
-        ? "最后一次确认"
-        : "请确认当前状态";
-
-    $("dialogText").textContent = isFinal
-        ? "仍未收到操作。你可以完成确认，或取消本次测试。"
-        : "主倒计时已结束，请确认当前状态。";
-
-    $("next").textContent = isFinal
-        ? LAST_SECONDS + " 秒未操作，本次测试将结束。"
-        : CONFIRM_SECONDS + " 秒未操作，将进入最后确认。";
-
-    $("flowState").textContent = isFinal
-        ? "等待最后确认"
-        : "等待首次确认";
-
-    $("state").textContent = isFinal
-        ? "最后确认中"
-        : "首次确认中";
-
-    setSteps(isFinal ? 3 : 2);
-    log(isFinal ? "进入最后确认" : "进入首次确认");
-
-    showModal();
-    playTone(isFinal);
-    update();
-}
-
-function update() {
-    if (phase === "idle") return;
-
-    const remaining = Math.max(0, deadline - Date.now());
-
-    if (phase === "main") {
-        $("timer").textContent = formatTime(remaining);
-
-        const progress = Math.min(
-            100,
-            Math.max(0, 100 * (1 - remaining / phaseDuration))
-        );
-
-        $("ring").style.setProperty("--progress", progress + "%");
-
-        if (remaining === 0) {
-            enterConfirmation(false);
-        }
-
-        return;
-    }
-
-    $("count").textContent = String(
-        Math.ceil(remaining / 1000)
-    ).padStart(2, "0");
-
-    $("bar").style.width =
-        Math.min(100, remaining / phaseDuration * 100) + "%";
-
-    if (remaining === 0) {
-        if (phase === "first") {
-            enterConfirmation(true);
-        } else {
-            finish("测试结束 · 未收到确认");
-        }
-    }
-}
-
-function start() {
-    if (phase !== "idle") return;
-
-    phase = "main";
-    phaseDuration = Number($("period").value) * 1000;
-    deadline = Date.now() + phaseDuration;
-
-    $("start").disabled = true;
-    $("stop").disabled = false;
-    $("period").disabled = true;
-    $("mode").textContent = "ACTIVE / 流程运行中";
-    $("state").textContent = "到期后弹出确认窗口";
-    $("flowState").textContent = "主倒计时运行中";
-
-    setSteps(1);
-    enableSound();
-    log("手动启动确认测试");
-
-    update();
-    ticker = setInterval(update, 200);
-}
-
-$("start").addEventListener("click", start);
-
-$("stop").addEventListener("click", () => {
-    finish("已取消");
-});
-
-$("cancelModal").addEventListener("click", () => {
-    finish("已取消");
-});
-
-$("confirm").addEventListener("click", () => {
-    finish("确认完成", true);
-});
-
-$("period").addEventListener("change", () => {
-    $("timer").textContent =
-        formatTime(Number($("period").value) * 1000);
-
-    $("ring").style.setProperty("--progress", "0%");
-});
-
-$("clear").addEventListener("click", () => {
-    try {
-        localStorage.removeItem(STORAGE_KEY);
-        $("last").textContent = "尚无本地确认记录";
-        $("recordState").textContent = "待确认";
-        log("已清除本地确认记录");
-    } catch {
-        log("浏览器未允许清除本地记录");
-    }
-});
-
-document.addEventListener("visibilitychange", () => {
-    if (document.hidden && phase !== "idle") {
-        finish("进入后台 · 测试已取消");
-    }
-});
-
-window.addEventListener("pagehide", () => {
-    if (phase !== "idle") {
-        finish("离开页面 · 测试已取消");
-    }
-});
-
-document.addEventListener("keydown", event => {
-    if ($("modal").hidden) return;
-
-    if (event.key === "Escape") {
-        event.preventDefault();
-        finish("已取消");
-    }
-
-    if (event.key === "Tab") {
-        const first = $("confirm");
-        const last = $("cancelModal");
-
-        if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-        } else if (
-            !event.shiftKey &&
-            document.activeElement === last
-        ) {
-            event.preventDefault();
-            first.focus();
-        }
-    }
-});
-
-try {
-    const stored = Number(localStorage.getItem(STORAGE_KEY));
-
-    if (Number.isFinite(stored) && stored > 0) {
-        $("last").textContent =
-            "最近确认：" + new Date(stored).toLocaleString();
-
-        $("recordState").textContent = "已有本地记录";
-    }
-} catch {}
-
-$("timer").textContent =
-    formatTime(Number($("period").value) * 1000);
-
+const voices=new Set(),key="sentinel_confirmed_v2";
+const diagnostics=[
+ ["预警界面初始化","ui.stage        :: FINAL_CONFIRMATION\nrender.pipeline :: INITIALIZING\nmode            :: LOCAL_DEMO"],
+ ["第一级 · 界面资源已就绪","ui.components   :: READY\ncountdown.view  :: READY\npersonal.files  :: NOT_ACCESSED"],
+ ["第二级 · 本地提示音已准备","audio.engine    :: CHECKED\nreminder.queue  :: LOCAL_ONLY\nexternal.action :: NONE"],
+ ["浏览器运行状态检查","visibility      :: FOREGROUND\nclock.source    :: LOCAL_SYSTEM\nnetwork.request :: NONE"],
+ ["默默：模拟连接已完成","ui.pipeline     :: READY\naudio.schedule  :: READY\nsample.material :: PENDING_DEMO_ONLY"],
+ ["示例资料待发送 · 仅界面演示","sequence        :: FINAL_COUNTDOWN\nremaining       :: 05_SECONDS\nnext.action     :: END_TEST_ONLY"]
+];
+function log(text){const row=document.createElement("div");row.textContent=new Date().toLocaleTimeString()+"  "+text;$("logs").prepend(row);while($("logs").children.length>20)$("logs").lastChild.remove();}
+function format(ms){let s=Math.max(0,Math.ceil(ms/1000));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,"0")).join(":");}
+function stopAudio(){for(const o of voices){try{o.stop();}catch{}}voices.clear();}
+function tone(kind="first",critical=false){if(!ctx||ctx.state!=="running")return;const t=ctx.currentTime;const notes=kind==="first"?[740,988,740]:critical?[880,1174]:[622,932];notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),at=t+i*(kind==="first"?.23:.13),duration=kind==="first"?.55:.24;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(kind==="first"?.085:.065,at+.012);g.gain.exponentialRampToValueAtTime(.001,at+duration);o.connect(g);g.connect(ctx.destination);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect();};o.start(at);o.stop(at+duration+.02);});}
+function steps(n){for(let i=1;i<=3;i++)$("step"+i).classList.toggle("active",i<=n);}
+function cleanup(){clearInterval(ticker);ticker=null;deadline=0;++audioEpoch;stopAudio();$("modal").hidden=true;document.querySelector("main").inert=false;$("period").disabled=false;$("stop").disabled=true;$("start").disabled=false;$("dialog").classList.remove("final","critical");$("telemetry").hidden=true;if(ctx)ctx.suspend().catch(()=>{});$("audioState").textContent="待机";}
+function end(message,confirmed=false){const wasActive=phase!=="idle";phase="idle";cleanup();$("mode").textContent="STANDBY / 流程结束";$("state").textContent=message;$("flowState").textContent=message;steps(0);log(message);if(confirmed){const value=Date.now();let saved=true;try{localStorage.setItem(key,String(value));}catch{saved=false;}$("last").textContent="最近确认："+new Date(value).toLocaleString();$("recordState").textContent=saved?"已确认 · 本地保存":"已确认 · 未能保存";}if(wasActive)$("start").focus();}
+function enter(next){phase=next;processStage=-1;$("processCode").textContent="";$("processCode").hidden=next!=="final";$("processReady").hidden=next==="final";$("signalMode").textContent=next==="final"?"RUNNING / 模拟":"PREPARING";$("processNote").textContent=next==="final"?"虚拟代码演示 / 不执行代码或外部操作":"等待首次确认结束 / 本地模拟进程";deadline=Date.now()+30000;lastBeat=-1;diagStage=-1;$("modal").hidden=false;document.querySelector("main").inert=true;$("dialog").classList.toggle("final",next==="final");$("dialog").classList.remove("critical");$("telemetry").hidden=next!=="final";$("stageLabel").textContent=next==="final"?"FINAL CONFIRMATION / 最后确认":"CONFIRMATION 01 / 首次确认";$("dialogTitle").textContent=next==="final"?"最后一次确认":"请确认当前状态";$("dialogText").textContent=next==="final"?"本地演示检查进行中。可随时确认或取消。":"主倒计时已结束，每 5 秒播放一次提示音。";$("next").textContent=next==="final"?"每秒提示一次，30 秒后仅结束测试。":"30 秒未操作，将进入最后确认。";$("flowState").textContent=next==="final"?"等待最后确认":"等待首次确认";steps(next==="final"?3:2);log(next==="final"?"进入最后确认 · 每秒提示":"进入首次确认 · 每 5 秒提示");$("confirm").focus();paint();}
+function paint(){if(phase==="idle")return;let left=Math.max(0,deadline-Date.now());if(phase==="main"){$("timer").textContent=format(left);$("ring").style.setProperty("--progress",Math.min(100,Math.max(0,100*(1-left/total)))+"%");if(!left)enter("first");return;}if(!left){if(phase==="first")enter("final");else end("测试结束 · 未收到确认");return;}const elapsed=Math.max(0,30000-left),beat=Math.floor(elapsed/1000),remaining=Math.ceil(left/1000);$("count").textContent=String(remaining).padStart(2,"0");$("bar").style.width=(left/300)+"%";$("countHalo").style.setProperty("--arc",(left/300)+"%");
+if(phase==="first"){const bucket=Math.floor(beat/5);if(bucket!==lastBeat){lastBeat=bucket;tone("first");}}
+else{const stage=Math.min(5,Math.floor(elapsed/5000));updateProcess(stage,elapsed);$("dialog").classList.toggle("critical",stage===5);if(stage!==diagStage){diagStage=stage;$("diagTitle").textContent=diagnostics[stage][0];terminalTarget=diagnostics[stage][1];terminalAt=Date.now();$("terminal").textContent="";$("hudProtocol").textContent="STAGE "+String(stage+1).padStart(2,"0");$("diagTitle").classList.remove("stage-flash");void $("diagTitle").offsetWidth;$("diagTitle").classList.add("stage-flash");document.querySelectorAll(".checks span").forEach((el,i)=>el.classList.toggle("done",i<=stage));log(diagnostics[stage][0]);}if(stage===5)terminalTarget=diagnostics[5][1].replace("05_SECONDS",String(remaining).padStart(2,"0")+"_SECONDS");$("terminal").textContent=terminalTarget.slice(0,Math.floor((Date.now()-terminalAt)/10));if(beat!==lastBeat){lastBeat=beat;tone("final",stage===5);}}}
+$("start").onclick=()=>{if(phase!=="idle")return;total=Number($("period").value)*1000;phase="main";deadline=Date.now()+total;const epoch=++audioEpoch;try{const AudioClass=window.AudioContext||window.webkitAudioContext;if(AudioClass){ctx=ctx||new AudioClass();ctx.resume().then(()=>{if(epoch===audioEpoch&&phase!=="idle")$("audioState").textContent="已启用 · 本页播放";}).catch(()=>{if(epoch===audioEpoch)$("audioState").textContent="不可用 · 文字提醒";});}else $("audioState").textContent="不可用 · 文字提醒";}catch{$("audioState").textContent="不可用 · 文字提醒";}$("start").disabled=true;$("stop").disabled=false;$("period").disabled=true;$("mode").textContent="ACTIVE / 流程运行中";$("state").textContent="倒计时结束后请求确认";$("flowState").textContent="主倒计时运行中";steps(1);log("手动启动测试");paint();ticker=setInterval(paint,100);};
+$("stop").onclick=()=>end("已取消");$("cancelModal").onclick=()=>end("已取消");$("confirm").onclick=()=>end("确认完成",true);
+$("period").onchange=()=>{$("timer").textContent=format(Number($("period").value)*1000);$("ring").style.setProperty("--progress","0%");};
+$("clear").onclick=()=>{try{localStorage.removeItem(key);$("last").textContent="尚无本地确认记录";$("recordState").textContent="待确认";log("已清除本地确认记录");}catch{log("浏览器未允许清除本地记录");}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&phase!=="idle")end("进入后台 · 测试已取消");});
+window.addEventListener("pagehide",()=>{if(phase!=="idle")end("离开页面 · 测试已取消");});
+document.addEventListener("keydown",e=>{if($("modal").hidden)return;if(e.key==="Escape"){e.preventDefault();end("已取消");}if(e.key==="Tab"){const a=$("confirm"),b=$("cancelModal");if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus();}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus();}}});
+try{const v=Number(localStorage.getItem(key));if(v>0&&Number.isFinite(v)){$("last").textContent="最近确认："+new Date(v).toLocaleString();$("recordState").textContent="已有本地记录";}}catch{}
 log("界面就绪 · 等待手动启动");
-</script>
-</body>
-</html>
+</script></body></html>
