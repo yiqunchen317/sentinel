@@ -1,25 +1,228 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101d23"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SENTINEL"><title>SENTINEL · 日常签到</title>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090e17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SENTINEL">
+<title>SENTINEL</title>
+
 <style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#101d23;color:#edf4ef}*{box-sizing:border-box}body{margin:0;min-height:100svh;padding:env(safe-area-inset-top) 22px env(safe-area-inset-bottom)}main{max-width:540px;margin:50px auto}header{display:flex;justify-content:space-between;align-items:center}.brand{letter-spacing:.22em;font-weight:750}.badge{font-size:12px;color:#aac8ba;border:1px solid #365149;border-radius:20px;padding:6px 10px}h1{font-size:38px;margin:48px 0 12px;letter-spacing:-.04em}p{color:#aebfc3;line-height:1.7}.card{background:#192a31;border:1px solid #30444b;border-radius:24px;padding:26px;margin:24px 0}.orb{width:60px;height:60px;border-radius:50%;background:#bceccf;color:#173d2b;display:grid;place-items:center;font-size:28px;margin-bottom:22px}h2{font-size:20px;margin:0 0 12px}.time{font-variant-numeric:tabular-nums;font-size:28px;margin:8px 0;color:#edf4ef}button,select{font:inherit;border-radius:14px;min-height:48px;padding:12px 16px}button{cursor:pointer;border:0;background:#bceccf;color:#123629;font-weight:650;width:100%}button.secondary{background:transparent;color:#cedbdc;border:1px solid #4b636b;margin-top:10px}button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #f2d9a0;outline-offset:4px}select{width:100%;background:#101d23;color:#edf4ef;border:1px solid #4b636b;margin:10px 0 14px}label{color:#bfcdcf}.small{font-size:13px}.status{min-height:48px;color:#c7edda}.foot{font-size:12px;color:#94aaaf} @media(max-width:400px){h1{font-size:32px}main{margin-top:30px}.card{padding:22px}}
-</style></head><body><main>
-<header><span class="brand">SENTINEL</span><span class="badge">本地演示</span></header>
-<h1>给今天一个确认。</h1><p>停一下，记录此刻。每一次签到，都由你亲手完成。</p>
-<section class="card"><div class="orb" aria-hidden="true">✓</div><h2>最近一次签到</h2><p class="time" id="last">尚未签到</p><p class="small">只保存在当前浏览器，可以随时清除。</p><button id="check">我来签到了</button><p id="checkStatus" class="status small" role="status" aria-live="polite"></p></section>
-<section class="card"><h2>试一次小提醒</h2><p class="small">手动开启一次倒计时，到时仅在本页显示提醒。请保持页面打开。</p><label for="delay">多久后提醒</label><select id="delay"><option value="10">10 秒（测试）</option><option value="60">1 分钟</option><option value="300">5 分钟</option></select><button id="start">开始提醒测试</button><button id="cancel" class="secondary" disabled>取消测试</button><p id="reminder" class="status" role="status" aria-live="polite">还没有启动提醒。</p></section>
-<button id="clear" class="secondary">清除本地签到记录</button><p class="foot">本页不收集联系人或文件，不发送消息，也没有自动升级处理。它不是紧急求助或安全监测服务。切到后台、锁屏或关闭页面后，提醒可能延迟或停止。GitHub Pages 公开提供此页面；签到记录只存储在你的浏览器。</p>
-</main><script>
-'use strict';
-const byId=id=>document.getElementById(id);
-const key='sentinel-demo-checkin-v1';
-let timer=null,deadline=0;
-function showLast(value){const date=new Date(value);byId('last').textContent=value&&Number.isFinite(date.getTime())?date.toLocaleString('zh-CN'):'尚未签到';}
-try{showLast(localStorage.getItem(key));}catch{byId('checkStatus').textContent='此浏览器无法保存记录；仍可在本页签到。';}
-byId('check').onclick=()=>{const value=new Date().toISOString();showLast(value);try{localStorage.setItem(key,value);byId('checkStatus').textContent='已记录这次签到。';}catch{byId('checkStatus').textContent='本次签到已显示，但无法保存到浏览器。';}};
-function stop(){if(timer!==null)clearInterval(timer);timer=null;deadline=0;byId('start').disabled=false;byId('delay').disabled=false;byId('cancel').disabled=true;}
-function tick(){const remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));if(!remaining){stop();byId('reminder').textContent='提醒时间到了。愿你今天过得平静，记得休息一下。';return;}byId('reminder').textContent='测试进行中，剩余 '+remaining+' 秒。';}
-byId('start').onclick=()=>{stop();deadline=Date.now()+Number(byId('delay').value)*1000;byId('start').disabled=true;byId('delay').disabled=true;byId('cancel').disabled=false;tick();timer=setInterval(tick,250);};
-byId('cancel').onclick=()=>{stop();byId('reminder').textContent='测试已取消，不会继续提醒。';};
-byId('clear').onclick=()=>{try{localStorage.removeItem(key);}catch{}showLast(null);byId('checkStatus').textContent='本页签到记录已清除。';};
-window.addEventListener('pagehide',()=>{stop();byId('reminder').textContent='页面离开后测试已停止，请手动重新启动。';});
-</script></body></html>
+* {
+    box-sizing: border-box;
+}
+body {
+    background: #090e17;
+    color: #ffffff;
+    font-family: -apple-system, sans-serif;
+    padding: 24px;
+    margin: 0;
+    text-align: center;
+}
+.panel {
+    background: #131d2b;
+    border: 1px solid #29394c;
+    border-radius: 20px;
+    padding: 25px;
+    margin: 20px auto;
+    max-width: 450px;
+}
+h1 {
+    letter-spacing: 6px;
+}
+#timer {
+    font-size: clamp(32px, 10vw, 48px);
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    color: #48e5ae;
+}
+#status {
+    color: #48e5ae;
+}
+button, a {
+    display: block;
+    width: 100%;
+    padding: 17px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.confirm {
+    background: #48e5ae;
+    color: #071710;
+}
+.test {
+    background: #243448;
+    color: white;
+}
+.warning {
+    color: #ff6262 !important;
+}
+small {
+    color: #8595ab;
+}
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+.note {
+    max-width: 450px;
+    margin: 20px auto;
+    color: #8595ab;
+    font-size: 12px;
+    line-height: 1.7;
+}
+</style>
+</head>
+
+<body>
+<h1>SENTINEL</h1>
+<small>LOCAL CHECK-IN DEMO · V1.0</small>
+
+<div class="panel">
+    <p id="status" role="status">等待首次确认</p>
+    <small>距离下次状态确认</small>
+    <div id="timer">18:00:00</div>
+    <p id="last">尚无确认记录</p>
+
+    <button class="confirm" onclick="checkIn()">
+        确认当前状态正常
+    </button>
+
+    <a class="test"
+       href="shortcuts://run-shortcut?name=SENTINEL">
+        测试声音与振动
+    </a>
+    <small>手动运行手机上已有的 SENTINEL 快捷指令</small>
+</div>
+
+<div class="panel">
+    <small>SYSTEM DIAGNOSTICS</small>
+    <p>确认周期：18 HOURS</p>
+    <p>运行模式：LOCAL DEMO</p>
+    <p>文件发送：DISABLED</p>
+    <p>签到记录：仅本地浏览器</p>
+
+    <button class="test" id="demoButton" onclick="demo()">
+        模拟系统警报（5 秒）
+    </button>
+
+    <button class="test" id="cancelButton"
+            onclick="cancelDemo()" disabled>
+        取消测试
+    </button>
+
+    <p id="log" role="status" aria-live="polite">
+        [SYSTEM] Ready.
+    </p>
+</div>
+
+<p class="note">
+    这是本地签到演示。18 小时到期只改变本页文字，
+    不会自动调用快捷指令、发送消息或文件。
+    锁屏、后台或关闭页面后无法保证提醒。
+    声音与振动取决于你已有快捷指令的设置，
+    快捷指令内容不由本页控制。
+</p>
+
+<script>
+"use strict";
+
+const PERIOD = 18 * 60 * 60 * 1000;
+let memoryLast = null;
+let demoTimer = null;
+
+const get = id => document.getElementById(id);
+
+function checkIn() {
+    memoryLast = Date.now();
+
+    try {
+        localStorage.setItem(
+            "sentinel_last",
+            String(memoryLast)
+        );
+    } catch {
+        get("log").textContent =
+            "[LOCAL] 无法保存，仅当前页面有效。";
+    }
+
+    update();
+}
+
+function update() {
+    let raw = memoryLast;
+
+    try {
+        raw = localStorage.getItem("sentinel_last") || raw;
+    } catch {}
+
+    if (!raw) return;
+
+    const last = Number(raw);
+    if (!Number.isFinite(last) || last <= 0) return;
+
+    const left = Math.max(
+        0,
+        Math.min(PERIOD, PERIOD - (Date.now() - last))
+    );
+
+    const seconds = Math.ceil(left / 1000);
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor(seconds / 60) % 60;
+    const s = seconds % 60;
+
+    get("timer").textContent = [h, m, s]
+        .map(n => String(n).padStart(2, "0"))
+        .join(":");
+
+    get("status").textContent = left > 0
+        ? "状态已确认"
+        : "请重新确认状态";
+
+    get("timer").classList.toggle("warning", left === 0);
+    get("status").classList.toggle("warning", left === 0);
+
+    get("last").textContent =
+        "最近确认：" + new Date(last).toLocaleString();
+}
+
+function finishDemo(message) {
+    clearTimeout(demoTimer);
+    demoTimer = null;
+
+    get("log").textContent = message;
+    get("log").classList.remove("warning");
+    get("demoButton").disabled = false;
+    get("cancelButton").disabled = true;
+}
+
+function demo() {
+    finishDemo("[DEMO] 模拟警报测试中");
+
+    get("log").classList.add("warning");
+    get("demoButton").disabled = true;
+    get("cancelButton").disabled = false;
+
+    demoTimer = setTimeout(() => {
+        finishDemo("[DEMO] 测试完成，未发送任何文件");
+    }, 5000);
+}
+
+function cancelDemo() {
+    finishDemo("[DEMO] 测试已取消");
+}
+
+window.addEventListener("pagehide", () => {
+    finishDemo("[DEMO] 页面离开，测试已停止");
+});
+
+setInterval(update, 1000);
+update();
+</script>
+</body>
+</html>
